@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda Sucursal - DentPlus{% endblock %}
+
+{% block page_title %}📅 Agenda - {{ fecha_obj|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <label class="form-label">Seleccionar Fecha:</label>
+                <input type="date" value="{{ fecha }}" class="form-control" 
+                       onchange="window.location.href = '?fecha=' + this.value">
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h5 class="mb-0">{{ total_citas }} citas programadas</h5>
+                    <small class="text-muted">Total del día</small>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{% url 'nueva_cita' %}" class="btn btn-success">
+                    ➕ Nueva Cita
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Agenda por boxes -->
+<div class="row">
+    {% for box in boxes %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Box {{ box.numero }}: {{ box.nombre }}</h6>
+            </div>
+            <div class="card-body">
+                <h6>Citas para hoy:</h6>
+                
+                <!-- SOLUCIÓN SIMPLE: Verificar manualmente -->
+                {% with tiene_citas=False %}
+                    {% for cita in citas %}
+                        {% if cita.box.id == box.id %}
+                            <div class="border-start border-4 border-success ps-3 mb-3">
+                                <small class="text-muted">{{ cita.hora_inicio }} - {{ cita.hora_fin }}</small>
+                                <h6 class="mb-1">{{ cita.paciente.nombre_completo }}</h6>
+                                <p class="mb-1 small">Dr. {{ cita.profesional.first_name }}</p>
+                                <span class="badge bg-info">{{ cita.get_estado_display }}</span>
+                            </div>
+                            {% with tiene_citas=True %}{% endwith %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if not tiene_citas %}
+                    <p class="text-muted">No hay citas programadas</p>
+                    {% endif %}
+                {% endwith %}
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'nueva_cita' %}?box={{ box.id }}&fecha={{ fecha }}" 
+                       class="btn btn-outline-primary btn-sm">
+                        ➕ Agendar aquí
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

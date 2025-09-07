@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - DentPlus{% endblock %}
+
+{% block page_title %}📊 Panel de Administración{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-people display-4"></i>
+                <h3>{{ total_usuarios }}</h3>
+                <p>Usuarios Totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-building display-4"></i>
+                <h3>{{ total_sucursales }}</h3>
+                <p>Sucursales Activas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up display-4"></i>
+                <h3>0</h3>
+                <p>Citas Hoy</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-gear"></i>
+    <strong>Panel de Control Administrativo</strong><br>
+    Aquí podrás gestionar usuarios, sucursales y configuraciones del sistema.
+</div>
+{% endblock %}

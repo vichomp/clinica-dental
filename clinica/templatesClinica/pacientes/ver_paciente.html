@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Ver Paciente - DentPlus{% endblock %}
+
+{% block page_title %}👥 Detalles del Paciente{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">Información del Paciente</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>RUT:</strong> {{ paciente.rut }}</p>
+                <p><strong>Nombres:</strong> {{ paciente.nombres }}</p>
+                <p><strong>Apellidos:</strong> {{ paciente.apellidos }}</p>
+                <p><strong>Fecha Nacimiento:</strong> {{ paciente.fecha_nacimiento }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Teléfono:</strong> {{ paciente.telefono }}</p>
+                <p><strong>Email:</strong> {{ paciente.email|default:"No especificado" }}</p>
+                <p><strong>Dirección:</strong> {{ paciente.direccion|default:"No especificada" }}</p>
+                <p><strong>Registrado el:</strong> {{ paciente.creado_en|date:"d/m/Y" }}</p>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'pacientes' %}" class="btn btn-secondary">
+                ↩ Volver a Lista
+            </a>
+            <a href="{% url 'editar_paciente' paciente.id %}" class="btn btn-warning ms-2">
+                ✏️ Editar
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

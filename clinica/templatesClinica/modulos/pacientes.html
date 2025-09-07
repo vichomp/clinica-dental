@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Pacientes - DentPlus{% endblock %}
+
+{% block page_title %}👥 Gestión de Pacientes{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar por nombre, apellido o RUT...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">🔍 Buscar</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'nuevo_paciente' %}" class="btn btn-success w-100">➕ Nuevo</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0">Listado de Pacientes ({{ pacientes.count }})</h6>
+    </div>
+    <div class="card-body">
+        {% if pacientes %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>RUT</th>
+                        <th>Nombre Completo</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paciente in pacientes %}
+                    <tr>
+                        <td>{{ paciente.rut }}</td>
+                        <td>{{ paciente.nombre_completo }}</td>
+                        <td>{{ paciente.telefono }}</td>
+                        <td>{{ paciente.email|default:"-" }}</td>
+                        <td>
+                            <a href="/admin/clinica/paciente/{{ paciente.id }}/change/" class="btn btn-sm btn-warning" target="_blank">✏️ Editar</a>
+                            <a href="{% url 'eliminar_paciente' paciente.id %}" class="btn btn-sm btn-danger">🗑️ Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-people display-4 text-muted"></i>
+            <h5 class="text-muted">No hay pacientes registrados</h5>
+            <p>Comienza agregando el primer paciente</p>
+            <a href="{% url 'nuevo_paciente' %}" class="btn btn-success">➕ Registrar Primer Paciente</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

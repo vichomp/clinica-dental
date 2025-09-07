@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Citas - DentPlus{% endblock %}
+
+{% block page_title %}⏰ Gestión de Citas{% endblock %}
+
+{% block content %}
+<!-- Filtros y estadísticas -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6 class="mb-0">Filtrar por estado:</h6>
+                <div class="btn-group mt-2">
+                    <a href="?estado=" class="btn btn-outline-primary {% if not estado_filtro %}active{% endif %}">Todas</a>
+                    <a href="?estado=programada" class="btn btn-outline-info {% if estado_filtro == 'programada' %}active{% endif %}">Programadas</a>
+                    <a href="?estado=confirmada" class="btn btn-outline-success {% if estado_filtro == 'confirmada' %}active{% endif %}">Confirmadas</a>
+                    <a href="?estado=completada" class="btn btn-outline-secondary {% if estado_filtro == 'completada' %}active{% endif %}">Completadas</a>
+                </div>
+            </div>
+            <div class="col-md-6 text-end">
+                <a href="{% url 'nueva_cita' %}" class="btn btn-success">
+                    ➕ Nueva Cita
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de citas -->
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">Listado de Citas ({{ citas.count }})</h6>
+    </div>
+    <div class="card-body">
+        {% if citas %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Paciente</th>
+                        <th>Profesional</th>
+                        <th>Box</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas %}
+                    <tr>
+                        <td>{{ cita.fecha }}</td>
+                        <td>{{ cita.hora_inicio }} - {{ cita.hora_fin }}</td>
+                        <td>{{ cita.paciente.nombre_completo }}</td>
+                        <td>Dr. {{ cita.profesional.first_name }}</td>
+                        <td>Box {{ cita.box.numero }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if cita.estado == 'programada' %}bg-info
+                                {% elif cita.estado == 'confirmada' %}bg-success
+                                {% elif cita.estado == 'completada' %}bg-secondary
+                                {% elif cita.estado == 'cancelada' %}bg-danger
+                                {% else %}bg-warning{% endif %}">
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/admin/clinica/cita/{{ cita.id }}/change/" 
+                               class="btn btn-sm btn-warning" target="_blank">✏️ Editar</a>
+                            <a href="/admin/clinica/cita/{{ cita.id }}/delete/" 
+                               class="btn btn-sm btn-danger" target="_blank">🗑️ Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-calendar display-4 text-muted"></i>
+            <h5 class="text-muted">No hay citas registradas</h5>
+            <p>Comienza agendando la primera cita</p>
+            <a href="{% url 'nueva_cita' %}" class="btn btn-success">
+                ➕ Agendar Primera Cita
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

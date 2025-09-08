@@ -26,7 +26,6 @@ urlpatterns = [
     path('logout/', views.vista_logout, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     
-    
     # Agenda por rol
     path('agenda/sucursal/', views.agenda_sucursal, name='agenda_sucursal'),
     path('agenda/profesional/', views.agenda_profesional, name='agenda_profesional'),
@@ -37,10 +36,12 @@ urlpatterns = [
     path('citas/', views.modulo_citas, name='citas'),
     path('reportes/', views.modulo_reportes, name='reportes'),
     
-    # 👇 AGREGAR ESTAS DOS URLs FALTANTES 👇
+    # URLs de CITAS (agrega las que faltan)
     path('agenda/nueva-cita/', views.nueva_cita, name='nueva_cita'),
-    path('pacientes/nuevo/', views.nuevo_paciente, name='nuevo_paciente'),
+    path('citas/editar/<int:cita_id>/', views.editar_cita, name='editar_cita'),  # ← ¡ESTA FALTABA!
+    path('citas/eliminar/<int:cita_id>/', views.eliminar_cita, name='eliminar_cita'),  # ← También agrega esta
     
+    path('pacientes/nuevo/', views.nuevo_paciente, name='nuevo_paciente'),
     path('', views.vista_login, name='inicio'),
     
     path('pacientes/ver/<int:paciente_id>/', views.ver_paciente, name='ver_paciente'),

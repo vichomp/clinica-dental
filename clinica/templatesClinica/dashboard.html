@@ -1,54 +1,206 @@
-<!-- clinica/templatesClinica/dashboard.html -->
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Dashboard - DentPlus{% endblock %}
 
-{% block page_title %}Dashboard Principal{% endblock %}
+{% block page_title %}
+    <span class="dentplus-title">
+        <i class="fas fa-tooth me-2"></i>
+        <span class="clinic-text" style="color: #2c5aa0;">Clinica Dental</span>
+        <span class="brand-text" style="color: chartreuse;">🦷 DentPlus</span>
+    </span>
+{% endblock %}
 
 {% block content %}
 <div class="row">
+    <!-- Tarjeta de Pacientes -->
     <div class="col-md-4 mb-4">
-        <div class="card bg-primary text-white">
+        <div class="card h-100 shadow-sm">
             <div class="card-body text-center">
-                <i class="bi bi-people display-4"></i>
-                <h5>Pacientes</h5>
-                <p class="mb-0">Gestión centralizada</p>
+                <div class="bg-primary text-white rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+                <h5 class="card-title">Pacientes</h5>
+                <p class="card-text text-muted">Gestión centralizada de pacientes</p>
+                <div class="mt-3">
+                    <a href="{% url 'pacientes' %}" class="btn btn-outline-primary btn-sm me-2">
+                        <i class="fas fa-list"></i> Ver Lista
+                    </a>
+                    <a href="{% url 'nuevo_paciente' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Nuevo
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">
+                    <i class="fas fa-user-plus"></i> Total: {{ total_pacientes }} pacientes
+                </small>
             </div>
         </div>
     </div>
+
+    <!-- Tarjeta de Agenda -->
     <div class="col-md-4 mb-4">
-        <div class="card bg-success text-white">
+        <div class="card h-100 shadow-sm">
             <div class="card-body text-center">
-                <i class="bi bi-calendar display-4"></i>
-                <h5>Agenda</h5>
-                <p class="mb-0">Multi-sede integrada</p>
+                <div class="bg-success text-white rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-calendar-alt fa-2x"></i>
+                </div>
+                <h5 class="card-title">Agenda</h5>
+                <p class="card-text text-muted">Multi-sede integrada</p>
+                <div class="mt-3">
+                    <a href="{% url 'citas' %}" class="btn btn-outline-success btn-sm me-2">
+                        <i class="fas fa-eye"></i> Ver Citas
+                    </a>
+                    <a href="{% url 'nueva_cita' %}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Nueva Cita
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">
+                    <i class="fas fa-clock"></i> Hoy: {{ citas_hoy }} citas
+                </small>
             </div>
         </div>
     </div>
+
+    <!-- Tarjeta de Reportes -->
     <div class="col-md-4 mb-4">
-        <div class="card bg-warning text-white">
+        <div class="card h-100 shadow-sm">
             <div class="card-body text-center">
-                <i class="bi bi-graph-up display-4"></i>
-                <h5>Reportes</h5>
-                <p class="mb-0">Indicadores en tiempo real</p>
+                <div class="bg-info text-white rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-chart-bar fa-2x"></i>
+                </div>
+                <h5 class="card-title">Reportes</h5>
+                <p class="card-text text-muted">Indicadores en tiempo real</p>
+                <div class="mt-3">
+                    <a href="{% url 'reportes' %}" class="btn btn-outline-info btn-sm me-2">
+                        <i class="fas fa-chart-pie"></i> Ver Reportes
+                    </a>
+                    <a href="#" class="btn btn-info btn-sm">
+                        <i class="fas fa-download"></i> Exportar
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">
+                    <i class="fas fa-database"></i> {{ total_citas }} citas totales
+                </small>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card mt-4">
-    <div class="card-header">
-        <h5>Bienvenido, {{ user.first_name }} {{ user.last_name }}</h5>
-    </div>
-    <div class="card-body">
-        <p>Rol: <strong>{{ user.get_tipo_usuario_display }}</strong></p>
-        <p>Usuario: <strong>{{ user.username }}</strong></p>
-        <p>Email: <strong>{{ user.email }}</strong></p>
-        
-        <div class="alert alert-info mt-3">
-            <i class="bi bi-info-circle"></i>
-            Selecciona una opción del menú lateral para comenzar.
+<!-- Próximas Citas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-clock"></i> Próximas Citas (Hoy)
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if proximas_citas %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Paciente</th>
+                                <th>Profesional</th>
+                                <th>Box</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cita in proximas_citas %}
+                            <tr>
+                                <td>{{ cita.hora_inicio|time:"H:i" }}</td>
+                                <td>{{ cita.paciente.nombre_completo }}</td>
+                                <td>Dr. {{ cita.profesional.first_name }}</td>
+                                <td>Box {{ cita.box.numero }}</td>
+                                <td>
+                                    <span class="badge bg-{% if cita.estado == 'programada' %}info{% elif cita.estado == 'confirmada' %}success{% else %}secondary{% endif %}">
+                                        {{ cita.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'editar_cita' cita.id %}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-check fa-3x text-muted"></i>
+                    <h5 class="text-muted mt-3">No hay citas para hoy</h5>
+                    <p>Puedes agendar una nueva cita</p>
+                    <a href="{% url 'nueva_cita' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agendar Cita
+                    </a>
+                </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>
+
+<!-- Estadísticas Rápidas -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h4>{{ total_pacientes }}</h4>
+                <p class="mb-0">Pacientes Totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-2x mb-2"></i>
+                <h4>{{ total_citas }}</h4>
+                <p class="mb-0">Citas Totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x mb-2"></i>
+                <h4>{{ citas_hoy }}</h4>
+                <p class="mb-0">Citas Hoy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white text-center">
+            <div class="card-body">
+                <i class="fas fa-user-md fa-2x mb-2"></i>
+                <h4>{{ profesionales_count }}</h4>
+                <p class="mb-0">Profesionales</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+</style>
 {% endblock %}

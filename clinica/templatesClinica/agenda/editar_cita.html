@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Editar Cita - DentPlus{% endblock %}
+
+{% block page_title %}✏️ Editar Cita{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h6 class="mb-0">Editando Cita - {{ cita.paciente.nombre_completo }}</h6>
+            </div>
+            <div class="card-body">
+                <!-- Mensajes de alerta -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- Los mismos campos que nueva_cita.html -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.paciente.label }} *</label>
+                            {{ form.paciente }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.profesional.label }} *</label>
+                            {{ form.profesional }}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.box.label }} *</label>
+                            {{ form.box }}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.fecha.label }} *</label>
+                            {{ form.fecha }}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.hora_inicio.label }} *</label>
+                            {{ form.hora_inicio }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.hora_fin.label }} *</label>
+                            {{ form.hora_fin }}
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">{{ form.motivo.label }}</label>
+                            {{ form.motivo }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 border-top pt-3">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            ✏️ Actualizar Cita
+                        </button>
+                        <a href="{% url 'lista_citas' %}" class="btn btn-secondary btn-lg">
+                            ↩️ Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

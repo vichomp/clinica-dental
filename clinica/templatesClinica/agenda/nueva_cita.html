@@ -1,73 +1,161 @@
-<!-- clinica/templatesClinica/agenda/nueva_cita.html -->
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Nueva Cita - DentPlus{% endblock %}
 
-{% block page_title %}➕ Agendar Nueva Cita{% endblock %}
+{% block page_title %}➕ Nueva Cita{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header bg-success text-white">
-        <h5 class="mb-0">Formulario de Nueva Cita</h5>
-    </div>
-    <div class="card-body">
-        <div class="alert alert-info">
-            <h6>📋 Información de la cita:</h6>
-            <p><strong>Box:</strong> {{ request.GET.box }}</p>
-            <p><strong>Fecha:</strong> {{ request.GET.fecha }}</p>
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="fas fa-calendar-plus"></i> Agendar Nueva Cita</h6>
+            </div>
+            <div class="card-body">
+                <!-- Mensajes de alerta -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- MOSTRAR ERRORES GENERALES DEL FORMULARIO -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <strong>Errores:</strong>
+                        <ul>
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- Paciente -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.paciente.label }} *</label>
+                            {{ form.paciente }}
+                            {% if form.paciente.errors %}
+                            <div class="text-danger">
+                                {% for error in form.paciente.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Profesional -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.profesional.label }} *</label>
+                            {{ form.profesional }}
+                            {% if form.profesional.errors %}
+                            <div class="text-danger">
+                                {% for error in form.profesional.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Box -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.box.label }} *</label>
+                            {{ form.box }}
+                            {% if form.box.errors %}
+                            <div class="text-danger">
+                                {% for error in form.box.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- SUCURSAL (CAMPO NUEVO) -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.sucursal.label }} *</label>
+                            {{ form.sucursal }}
+                            {% if form.sucursal.errors %}
+                            <div class="text-danger">
+                                {% for error in form.sucursal.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Fecha -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.fecha.label }} *</label>
+                            {{ form.fecha }}
+                            {% if form.fecha.errors %}
+                            <div class="text-danger">
+                                {% for error in form.fecha.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Hora Inicio -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.hora_inicio.label }} *</label>
+                            {{ form.hora_inicio }}
+                            {% if form.hora_inicio.errors %}
+                            <div class="text-danger">
+                                {% for error in form.hora_inicio.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Hora Fin -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">{{ form.hora_fin.label }} *</label>
+                            {{ form.hora_fin }}
+                            {% if form.hora_fin.errors %}
+                            <div class="text-danger">
+                                {% for error in form.hora_fin.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Motivo -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">{{ form.motivo.label }}</label>
+                            {{ form.motivo }}
+                            {% if form.motivo.errors %}
+                            <div class="text-danger">
+                                {% for error in form.motivo.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Describa el motivo de la consulta</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 border-top pt-3">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save"></i> 💾 Guardar Cita
+                        </button>
+                        <a href="{% url 'citas' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> ↩️ Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
         </div>
-
-        <form method="post">
-            {% csrf_token %}
-            
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label class="form-label">Paciente:</label>
-                        <select class="form-select" required>
-                            <option value="">Seleccionar paciente...</option>
-                            <option value="1">Juan Pérez (12.345.678-9)</option>
-                            <option value="2">María González (98.765.432-1)</option>
-                        </select>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Profesional:</label>
-                        <select class="form-select" required>
-                            <option value="">Seleccionar profesional...</option>
-                            <option value="1">Dr. Carlos Rodríguez</option>
-                            <option value="2">Dra. Ana Martínez</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label class="form-label">Hora de inicio:</label>
-                        <input type="time" class="form-control" required>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Hora de término:</label>
-                        <input type="time" class="form-control" required>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Motivo de la consulta:</label>
-                <textarea class="form-control" rows="3" placeholder="Describa el motivo de la cita..."></textarea>
-            </div>
-
-            <div class="text-center">
-                <button type="submit" class="btn btn-success btn-lg">
-                    💾 Guardar Cita
-                </button>
-                <a href="{% url 'agenda_sucursal' %}" class="btn btn-secondary btn-lg ms-2">
-                    ↩ Cancelar
-                </a>
-            </div>
-        </form>
     </div>
 </div>
 {% endblock %}

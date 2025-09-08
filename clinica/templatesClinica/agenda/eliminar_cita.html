@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Cita - DentPlus{% endblock %}
+
+{% block page_title %}🗑️ Eliminar Cita{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0">Confirmar Eliminación</h6>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                <h5>¿Estás seguro de eliminar esta cita?</h5>
+                <p class="text-muted">
+                    Paciente: <strong>{{ cita.paciente.nombre_completo }}</strong><br>
+                    Fecha: <strong>{{ cita.fecha }}</strong><br>
+                    Hora: <strong>{{ cita.hora_inicio }} - {{ cita.hora_fin }}</strong><br>
+                    Profesional: <strong>Dr. {{ cita.profesional.first_name }}</strong>
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-block">
+                        <button type="submit" class="btn btn-danger">🗑️ Sí, Eliminar</button>
+                        <a href="{% url 'lista_citas' %}" class="btn btn-secondary">↩️ Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -22,9 +22,10 @@ from clinica import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('login/', views.vista_login, name='login'),
+    path('login/', views.login_view, name='login'),
     path('logout/', views.vista_logout, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    
     
     # Agenda por rol
     path('agenda/sucursal/', views.agenda_sucursal, name='agenda_sucursal'),

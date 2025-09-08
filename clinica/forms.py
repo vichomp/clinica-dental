@@ -21,10 +21,13 @@ class FormularioLoginPersonalizado(AuthenticationForm):
         })
     )
 
+# clinica/forms.py - Modifica FormularioNuevaCita
 class FormularioNuevaCita(forms.ModelForm):
     class Meta:
         model = Cita
-        fields = ['paciente', 'profesional', 'box', 'fecha', 'hora_inicio', 'hora_fin', 'motivo']
+        fields = ['paciente', 'profesional', 'box', 'sucursal', 'fecha', 'hora_inicio', 'hora_fin', 'motivo']
+        # ↑ Agrega 'sucursal' a la lista de campos ↑
+        
         widgets = {
             'fecha': forms.DateInput(attrs={'type': 'date', 'min': timezone.now().date()}),
             'hora_inicio': forms.TimeInput(attrs={'type': 'time'}),
@@ -40,6 +43,8 @@ class FormularioNuevaCita(forms.ModelForm):
         )
         # Filtrar boxes activos
         self.fields['box'].queryset = BoxAtencion.objects.filter(activo=True)
+        # Filtrar sucursales activas (si aplica)
+        # self.fields['sucursal'].queryset = Sucursal.objects.filter(activa=True)
         
         # Mejorar la apariencia de los campos
         for field_name, field in self.fields.items():

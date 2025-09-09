@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detalle Cita - DentPlus{% endblock %}
+
+{% block page_title %}📋 Detalle de Cita{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <!-- Información de la Cita -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Información de la Cita</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>👤 Paciente:</strong> {{ cita.paciente.nombre_completo }}</p>
+                        <p><strong>📅 Fecha:</strong> {{ cita.fecha }}</p>
+                        <p><strong>⏰ Hora:</strong> {{ cita.hora_inicio }} - {{ cita.hora_fin }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>👨‍⚕️ Profesional:</strong> Dr. {{ cita.profesional.first_name }}</p>
+                        <p><strong>📦 Box:</strong> {{ cita.box.numero }}</p>
+                        <p><strong>📊 Estado:</strong> 
+                            <span class="badge bg-{% if cita.estado == 'programada' %}info{% elif cita.estado == 'confirmada' %}warning{% elif cita.estado == 'completada' %}success{% else %}danger{% endif %}">
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Atención Médica -->
+        {% if atencion %}
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">🏥 Atención Médica</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>📋 Diagnóstico:</strong> {{ atencion.diagnostico }}</p>
+                
+                {% if atencion.tratamientos.all %}
+                <p><strong>🦷 Tratamientos:</strong></p>
+                <ul>
+                    {% for tratamiento in atencion.tratamientos.all %}
+                    <li>{{ tratamiento.nombre }} - ${{ tratamiento.precio }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if atencion.observaciones %}
+                <p><strong>📝 Observaciones:</strong> {{ atencion.observaciones }}</p>
+                {% endif %}
+
+                <p class="text-muted">
+                    <small>📅 Atendido el: {{ atencion.creado_en|date:"d/m/Y H:i" }}</small>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Información de Pago -->
+        {% if pago %}
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">💳 Información de Pago</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>💰 Monto:</strong> ${{ pago.monto_total }}</p>
+                        <p><strong>💳 Método:</strong> {{ pago.get_metodo_pago_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>✅ Estado:</strong> 
+                            <span class="badge bg-{% if pago.pagado %}success{% else %}warning{% endif %}">
+                                {{ pago.pagado|yesno:"Pagado,Pendiente" }}
+                            </span>
+                        </p>
+                        {% if pago.pagado %}
+                        <p><strong>📅 Fecha Pago:</strong> {{ pago.fecha_pago|date:"d/m/Y H:i" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if pago.observaciones %}
+                <p><strong>📝 Observaciones:</strong> {{ pago.observaciones }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'lista_citas' %}" class="btn btn-primary">
+        ↩️ Volver a Lista de Citas
+    </a>
+</div>
+{% endblock %}

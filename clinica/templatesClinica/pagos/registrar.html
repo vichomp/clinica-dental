@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registrar Pago - DentPlus{% endblock %}
+
+{% block page_title %}💳 Registrar Pago{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">Pago por atención médica</h6>
+            </div>
+            <div class="card-body">
+                <!-- Resumen de la atención -->
+                <div class="alert alert-info">
+                    <h6>📋 Resumen de Atención</h6>
+                    <p><strong>Paciente:</strong> {{ atencion.cita.paciente.nombre_completo }}</p>
+                    <p><strong>Fecha:</strong> {{ atencion.cita.fecha }}</p>
+                    <p><strong>Diagnóstico:</strong> {{ atencion.diagnostico|truncatewords:10 }}</p>
+                </div>
+
+                <!-- Detalle de tratamientos -->
+                <div class="mb-4">
+                    <h6>🦷 Tratamientos Realizados:</h6>
+                    <ul class="list-group">
+                        {% for tratamiento in atencion.tratamientos.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ tratamiento.nombre }}
+                            <span class="badge bg-primary rounded-pill">${{ tratamiento.precio }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Total -->
+                <div class="alert alert-warning">
+                    <h5 class="mb-0 text-center">
+                        🎯 Total a Pagar: <strong>${{ monto_total }}</strong>
+                    </h5>
+                </div>
+
+                <!-- Formulario de pago -->
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💳 Método de Pago:</label>
+                        <select name="metodo_pago" class="form-select" required>
+                            <option value="">Seleccionar método...</option>
+                            <option value="efectivo">💵 Efectivo</option>
+                            <option value="debito">💳 Tarjeta Débito</option>
+                            <option value="credito">💳 Tarjeta Crédito</option>
+                            <option value="transferencia">📲 Transferencia</option>
+                            <option value="seguro">🏥 Seguro Médico</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 Observaciones:</label>
+                        <textarea name="observaciones" class="form-control" rows="2" 
+                                  placeholder="Observaciones del pago..."></textarea>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            ✅ Confirmar Pago
+                        </button>
+                        <a href="{% url 'lista_citas' %}" class="btn btn-secondary btn-lg ms-2">
+                            ↩️ Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

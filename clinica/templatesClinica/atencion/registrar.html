@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registrar Atención - DentPlus{% endblock %}
+
+{% block page_title %}🏥 Registrar Atención Médica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">Atención para: {{ cita.paciente.nombre_completo }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><strong>📅 Fecha:</strong> {{ cita.fecha }}</p>
+                        <p><strong>⏰ Hora:</strong> {{ cita.hora_inicio }} - {{ cita.hora_fin }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>👨‍⚕️ Profesional:</strong> Dr. {{ cita.profesional.first_name }}</p>
+                        <p><strong>📦 Box:</strong> {{ cita.box.numero }}</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Diagnóstico -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📋 Diagnóstico:</label>
+                        <textarea name="diagnostico" class="form-control" rows="3" 
+                                  placeholder="Describa el diagnóstico..." required></textarea>
+                    </div>
+
+                    <!-- Tratamientos -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🦷 Tratamientos Realizados:</label>
+                        <div class="row">
+                            {% for tratamiento in tratamientos %}
+                            <div class="col-md-6 mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           name="tratamientos" value="{{ tratamiento.id }}"
+                                           id="trat{{ tratamiento.id }}">
+                                    <label class="form-check-label" for="trat{{ tratamiento.id }}">
+                                        {{ tratamiento.nombre }} - ${{ tratamiento.precio }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Observaciones -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 Observaciones:</label>
+                        <textarea name="observaciones" class="form-control" rows="2" 
+                                  placeholder="Observaciones adicionales..."></textarea>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            💾 Guardar Atención
+                        </button>
+                        <a href="{% url 'lista_citas' %}" class="btn btn-secondary btn-lg ms-2">
+                            ↩️ Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
